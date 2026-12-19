@@ -10,12 +10,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository without broken Strings folder
+      - name: Checkout source and dependencies only
         uses: actions/checkout@v4
         with:
           submodules: recursive
           sparse-checkout: |
-            !Sonic Mania Addendum/Data/Strings
+            SonicMania
+            dependencies
 
       - name: Build Switch NRO inside devkitA64 container
         run: |
