@@ -1,0 +1,40 @@
+name: Build Sonic Mania Addendum Switch
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+
+jobs:
+  build-switch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone without UTF-16LE working-tree-encoding crash
+        run: |
+          git init .
+          git remote add origin "https://github.com{{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.sha }}"
+          mkdir -p .git/info
+          echo "* -working-tree-encoding" > .git/info/attributes
+          git checkout -f FETCH_HEAD
+          git submodule update --init --recursive --depth=1
+
+      - name: Build Switch NRO inside devkitA64 container
+        run: |
+          docker run --rm -v "$PWD":/src -w /src devkitpro/devkita64:latest bash -c "
+            dkp-pacman -Sy --noconfirm switch-dev switch-libogg switch-libtheora switch-sdl2 switch-glad &&
+            cmake -B build --fresh -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release &&
+            cmake --build build --parallel --config Release
+          "
+
+      - name: Package NRO
+        run: |
+          mkdir -p release
+          find build -name "*.nro" -exec cp {} release/ \;
+
+      - name: Upload Switch Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SonicMania-Addendum-Switch
+          path: release/
