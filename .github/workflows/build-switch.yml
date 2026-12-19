@@ -10,18 +10,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source and dependencies only
+      - name: Checkout repository without broken Strings folder
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            SonicMania
-            dependencies
+            /*
+            !Sonic Mania Addendum/Data/Strings
 
       - name: Build Switch NRO inside devkitA64 container
         run: |
           docker run --rm -v "$PWD":/src -w /src devkitpro/devkita64:latest bash -c "
-            dkp-pacman -Sy --noconfirm switch-dev switch-libogg switch-libtheora switch-sdl2 switch-glad &&
             cmake -B build --fresh -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release &&
             cmake --build build --parallel --config Release
           "
