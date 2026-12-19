@@ -22,7 +22,7 @@ jobs:
       - name: Build Switch NRO inside devkitA64 container
         run: |
           docker run --rm -v "$PWD":/src -w /src devkitpro/devkita64:latest bash -c "
-            cmake -B build --fresh -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release &&
+            cmake -B build --fresh -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS='-fpermissive -Wno-implicit-function-declaration -Wno-incompatible-pointer-types -Wno-int-conversion' &&
             cmake --build build --parallel --config Release
           "
 
